@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException, ForbiddenException, ServiceUnavailableException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ForbiddenException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import Anthropic from '@anthropic-ai/sdk';
 import { PrismaService } from '../prisma/prisma.service';
 import { ChatMessageDto } from './dto/chat-message.dto';
@@ -33,10 +38,8 @@ export class AiService {
     const systemPrompt = [
       `You are a helpful study assistant for the course "${lesson.course.title}".`,
       `The student is currently on lesson: "${lesson.title}".`,
-      lesson.content
-        ? `\nLesson content:\n${lesson.content.slice(0, 8000)}`
-        : '',
-      '\nAnswer the student\'s questions clearly and concisely, referencing the lesson material when relevant.',
+      lesson.content ? `\nLesson content:\n${lesson.content.slice(0, 8000)}` : '',
+      "\nAnswer the student's questions clearly and concisely, referencing the lesson material when relevant.",
       'If the question is unrelated to the lesson or course, gently redirect them.',
     ].join('');
 

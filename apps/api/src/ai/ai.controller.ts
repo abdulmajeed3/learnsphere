@@ -17,11 +17,7 @@ export class AiController {
 
   @Post('chat/:lessonId')
   @ApiOperation({ summary: 'Ask the AI study assistant a question about a lesson' })
-  chat(
-    @CurrentUser() user: any,
-    @Param('lessonId') lessonId: string,
-    @Body() dto: ChatMessageDto,
-  ) {
+  chat(@CurrentUser() user: any, @Param('lessonId') lessonId: string, @Body() dto: ChatMessageDto) {
     return this.aiService.chat(user.id, lessonId, dto);
   }
 }

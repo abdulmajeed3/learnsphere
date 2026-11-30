@@ -42,6 +42,8 @@ describe('AiService', () => {
       course: { id: 'c1', title: 'Course 1' },
     });
     mockPrisma.enrollment.findUnique.mockResolvedValue(null);
-    await expect(service.chat('s1', 'l1', { message: 'hello' })).rejects.toThrow(ForbiddenException);
+    await expect(service.chat('s1', 'l1', { message: 'hello' })).rejects.toThrow(
+      ForbiddenException,
+    );
   });
 });

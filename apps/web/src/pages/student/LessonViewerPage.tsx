@@ -426,7 +426,9 @@ export function LessonViewerPage() {
                   <Bot className="h-4 w-4" />
                 </div>
                 <span className="font-semibold text-gray-900">AI Study Assistant</span>
-                <span className="text-xs text-gray-500 font-normal">Ask questions about this lesson</span>
+                <span className="text-xs text-gray-500 font-normal">
+                  Ask questions about this lesson
+                </span>
               </div>
               {aiOpen ? (
                 <ChevronUp className="h-4 w-4 text-gray-400" />
@@ -479,9 +481,7 @@ export function LessonViewerPage() {
                       </div>
                     </div>
                   )}
-                  {aiError && (
-                    <p className="text-xs text-red-500 text-center">{aiError}</p>
-                  )}
+                  {aiError && <p className="text-xs text-red-500 text-center">{aiError}</p>}
                   <div ref={chatEndRef} />
                 </div>
 
