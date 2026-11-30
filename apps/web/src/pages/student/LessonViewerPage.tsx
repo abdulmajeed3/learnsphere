@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useParams, Link, useNavigate } from 'react-router-dom';
-import { useState } from 'react';
+import { useParams, Link } from 'react-router-dom';
+import { useState, useRef, useEffect } from 'react';
 import {
   CheckCircle,
   Circle,
@@ -14,12 +14,18 @@ import {
   Check,
   X,
   Award,
+  Bot,
+  Send,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import { lessonsApi } from '@/api/lessons';
 import { progressApi } from '@/api/progress';
 import { coursesApi } from '@/api/courses';
 import { notesApi } from '@/api/notes';
 import { certificatesApi } from '@/api/certificates';
+import { aiApi } from '@/api/ai';
+import type { ChatHistoryItem } from '@/api/ai';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { Alert } from '@/components/ui/Alert';
 import type { LessonNote } from '@/types';
@@ -27,10 +33,17 @@ import type { LessonNote } from '@/types';
 export function LessonViewerPage() {
   const { courseId, lessonId } = useParams<{ courseId: string; lessonId: string }>();
   const qc = useQueryClient();
-  const navigate = useNavigate();
   const [newNote, setNewNote] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editContent, setEditContent] = useState('');
+
+  // AI chat state
+  const [aiOpen, setAiOpen] = useState(false);
+  const [aiInput, setAiInput] = useState('');
+  const [aiHistory, setAiHistory] = useState<ChatHistoryItem[]>([]);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
+  const chatEndRef = useRef<HTMLDivElement>(null);
 
   const { data: course } = useQuery({
     queryKey: ['course', courseId],
@@ -98,6 +111,28 @@ export function LessonViewerPage() {
     setEditingId(note.id);
     setEditContent(note.content);
   };
+
+  const sendAiMessage = async () => {
+    if (!aiInput.trim() || aiLoading || !lessonId) return;
+    const message = aiInput.trim();
+    setAiInput('');
+    setAiError(null);
+    const userTurn: ChatHistoryItem = { role: 'user', content: message };
+    setAiHistory((prev) => [...prev, userTurn]);
+    setAiLoading(true);
+    try {
+      const res = await aiApi.chat(lessonId, message, aiHistory);
+      setAiHistory((prev) => [...prev, { role: 'assistant', content: res.reply }]);
+    } catch {
+      setAiError('Could not reach the AI assistant. Please try again.');
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (aiOpen) chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [aiHistory, aiOpen]);
 
   const { data: certificate } = useQuery({
     queryKey: ['certificate-check', courseId],
@@ -377,6 +412,100 @@ export function LessonViewerPage() {
               <p className="text-sm text-gray-400 text-center py-4">
                 No notes yet for this lesson.
               </p>
+            )}
+          </div>
+
+          {/* AI Study Assistant */}
+          <div className="mt-6 card overflow-hidden">
+            <button
+              onClick={() => setAiOpen((o) => !o)}
+              className="w-full flex items-center justify-between px-5 py-4 hover:bg-gray-50 transition-colors"
+            >
+              <div className="flex items-center gap-2">
+                <div className="bg-primary-100 text-primary-700 rounded-lg p-1.5">
+                  <Bot className="h-4 w-4" />
+                </div>
+                <span className="font-semibold text-gray-900">AI Study Assistant</span>
+                <span className="text-xs text-gray-500 font-normal">Ask questions about this lesson</span>
+              </div>
+              {aiOpen ? (
+                <ChevronUp className="h-4 w-4 text-gray-400" />
+              ) : (
+                <ChevronDown className="h-4 w-4 text-gray-400" />
+              )}
+            </button>
+
+            {aiOpen && (
+              <div className="border-t border-gray-100">
+                {/* Chat history */}
+                <div className="max-h-96 overflow-y-auto px-5 py-4 space-y-3">
+                  {aiHistory.length === 0 && (
+                    <p className="text-sm text-gray-400 text-center py-4">
+                      Ask anything about this lesson — I'm here to help!
+                    </p>
+                  )}
+                  {aiHistory.map((msg, i) => (
+                    <div
+                      key={i}
+                      className={`flex gap-3 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                    >
+                      {msg.role === 'assistant' && (
+                        <div className="bg-primary-100 text-primary-700 rounded-full h-7 w-7 flex items-center justify-center shrink-0 mt-0.5">
+                          <Bot className="h-3.5 w-3.5" />
+                        </div>
+                      )}
+                      <div
+                        className={`max-w-[80%] rounded-xl px-4 py-2.5 text-sm whitespace-pre-wrap ${
+                          msg.role === 'user'
+                            ? 'bg-primary-600 text-white rounded-br-sm'
+                            : 'bg-gray-100 text-gray-800 rounded-bl-sm'
+                        }`}
+                      >
+                        {msg.content}
+                      </div>
+                    </div>
+                  ))}
+                  {aiLoading && (
+                    <div className="flex gap-3 justify-start">
+                      <div className="bg-primary-100 text-primary-700 rounded-full h-7 w-7 flex items-center justify-center shrink-0">
+                        <Bot className="h-3.5 w-3.5" />
+                      </div>
+                      <div className="bg-gray-100 rounded-xl rounded-bl-sm px-4 py-2.5">
+                        <div className="flex gap-1 items-center h-5">
+                          <span className="h-2 w-2 bg-gray-400 rounded-full animate-bounce [animation-delay:0ms]" />
+                          <span className="h-2 w-2 bg-gray-400 rounded-full animate-bounce [animation-delay:150ms]" />
+                          <span className="h-2 w-2 bg-gray-400 rounded-full animate-bounce [animation-delay:300ms]" />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  {aiError && (
+                    <p className="text-xs text-red-500 text-center">{aiError}</p>
+                  )}
+                  <div ref={chatEndRef} />
+                </div>
+
+                {/* Input */}
+                <div className="border-t border-gray-100 px-4 py-3 flex gap-2">
+                  <input
+                    type="text"
+                    value={aiInput}
+                    onChange={(e) => setAiInput(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && sendAiMessage()}
+                    placeholder="Ask a question about this lesson..."
+                    className="input flex-1 text-sm"
+                    disabled={aiLoading}
+                  />
+                  <button
+                    onClick={sendAiMessage}
+                    disabled={aiLoading || !aiInput.trim()}
+                    className="btn-primary px-3 py-2 shrink-0"
+                    aria-label="Send"
+                  >
+                    <Send className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
             )}
           </div>
         </div>
