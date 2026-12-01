@@ -39,14 +39,16 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  courses        Course[]
-  enrollments    Enrollment[]
-  quizAttempts   QuizAttempt[]
-  refreshTokens  RefreshToken[]
-  bookmarks      CourseBookmark[]
-  lessonNotes    LessonNote[]
-  certificates   Certificate[]
-  reviews        CourseReview[]
+  courses            Course[]
+  enrollments        Enrollment[]
+  quizAttempts       QuizAttempt[]
+  refreshTokens      RefreshToken[]
+  bookmarks          CourseBookmark[]
+  lessonNotes        LessonNote[]
+  certificates       Certificate[]
+  reviews            CourseReview[]
+  discussionThreads  DiscussionThread[]
+  discussionReplies  DiscussionReply[]
 
   @@index([email])
 }
@@ -80,12 +82,13 @@ model Course {
   categoryId   String?
   category     CourseCategory? @relation(fields: [categoryId], references: [id])
 
-  lessons      Lesson[]
-  enrollments  Enrollment[]
-  quizzes      Quiz[]
-  bookmarks    CourseBookmark[]
-  certificates Certificate[]
-  reviews      CourseReview[]
+  lessons            Lesson[]
+  enrollments        Enrollment[]
+  quizzes            Quiz[]
+  bookmarks          CourseBookmark[]
+  certificates       Certificate[]
+  reviews            CourseReview[]
+  discussionThreads  DiscussionThread[]
 
   @@index([status])
   @@index([instructorId])
@@ -292,4 +295,39 @@ model CourseReview {
   @@unique([studentId, courseId])
   @@index([courseId])
   @@index([studentId])
+}
+
+model DiscussionThread {
+  id        String   @id @default(uuid())
+  title     String
+  body      String
+  isPinned  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  authorId String
+  author   User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  courseId String
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  replies DiscussionReply[]
+
+  @@index([courseId])
+  @@index([authorId])
+}
+
+model DiscussionReply {
+  id        String   @id @default(uuid())
+  body      String
+  isAnswer  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  authorId String
+  author   User             @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  threadId String
+  thread   DiscussionThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@index([threadId])
+  @@index([authorId])
 }

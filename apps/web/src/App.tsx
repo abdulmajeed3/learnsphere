@@ -29,6 +29,10 @@ import { CourseEditorPage } from '@/pages/instructor/CourseEditorPage';
 import { LessonManagerPage } from '@/pages/instructor/LessonManagerPage';
 import { QuizManagerPage } from '@/pages/instructor/QuizManagerPage';
 
+// Discussion pages
+import { DiscussionListPage } from '@/pages/courses/DiscussionListPage';
+import { DiscussionThreadPage } from '@/pages/courses/DiscussionThreadPage';
+
 // Profile
 import { ProfilePage } from '@/pages/ProfilePage';
 
@@ -56,6 +60,8 @@ export default function App() {
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/courses" element={<CourseCatalogPage />} />
         <Route path="/courses/:courseId" element={<CourseDetailPage />} />
+        <Route path="/courses/:courseId/discussion" element={<DiscussionListPage />} />
+        <Route path="/courses/:courseId/discussion/:threadId" element={<DiscussionThreadPage />} />
         <Route path="/certificates/:code" element={<CertificatePage />} />
 
         <Route

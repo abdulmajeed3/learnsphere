@@ -175,3 +175,28 @@ export interface CourseReview {
   courseId: string;
   student?: Pick<User, 'id' | 'name' | 'avatarUrl'>;
 }
+
+export interface DiscussionReply {
+  id: string;
+  body: string;
+  isAnswer: boolean;
+  createdAt: string;
+  updatedAt: string;
+  authorId: string;
+  threadId: string;
+  author?: Pick<User, 'id' | 'name' | 'avatarUrl' | 'role'>;
+}
+
+export interface DiscussionThread {
+  id: string;
+  title: string;
+  body: string;
+  isPinned: boolean;
+  createdAt: string;
+  updatedAt: string;
+  authorId: string;
+  courseId: string;
+  author?: Pick<User, 'id' | 'name' | 'avatarUrl' | 'role'>;
+  replies?: DiscussionReply[];
+  _count?: { replies: number };
+}

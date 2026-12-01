@@ -11,6 +11,7 @@ import {
   Bookmark,
   Star,
   Trash2,
+  MessageCircle,
 } from 'lucide-react';
 import { coursesApi } from '@/api/courses';
 import { enrollmentsApi } from '@/api/enrollments';
@@ -344,6 +345,16 @@ export function CourseDetailPage() {
                 <Bookmark className={`h-4 w-4 ${bookmark ? 'fill-current' : ''}`} />
                 {bookmark ? 'Saved' : 'Save Course'}
               </button>
+            )}
+
+            {(enrollment || isInstructor) && (
+              <Link
+                to={`/courses/${course.id}/discussion`}
+                className="btn-ghost w-full justify-center mt-2 text-sm"
+              >
+                <MessageCircle className="h-4 w-4" />
+                Discussion Forum
+              </Link>
             )}
           </div>
         </div>
