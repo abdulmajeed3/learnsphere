@@ -15,8 +15,7 @@ export const discussionsApi = {
   createThread: (courseId: string, data: { title: string; body: string }) =>
     api.post<DiscussionThread>(`/discussions/course/${courseId}`, data).then((r) => r.data),
 
-  deleteThread: (threadId: string) =>
-    api.delete(`/discussions/${threadId}`).then((r) => r.data),
+  deleteThread: (threadId: string) => api.delete(`/discussions/${threadId}`).then((r) => r.data),
 
   pinThread: (threadId: string) =>
     api.patch<DiscussionThread>(`/discussions/${threadId}/pin`).then((r) => r.data),

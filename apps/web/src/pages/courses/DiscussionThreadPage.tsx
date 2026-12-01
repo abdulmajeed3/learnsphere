@@ -20,9 +20,7 @@ function Avatar({ name, role }: { name?: string; role?: string }) {
   return (
     <div
       className={`h-9 w-9 rounded-full flex items-center justify-center font-semibold text-sm shrink-0 ${
-        role === 'INSTRUCTOR'
-          ? 'bg-purple-100 text-purple-700'
-          : 'bg-primary-100 text-primary-700'
+        role === 'INSTRUCTOR' ? 'bg-purple-100 text-purple-700' : 'bg-primary-100 text-primary-700'
       }`}
     >
       {name?.charAt(0).toUpperCase() ?? '?'}
@@ -190,7 +188,9 @@ export function DiscussionThreadPage() {
                 <Avatar name={reply.author?.name} role={reply.author?.role} />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="font-semibold text-gray-900 text-sm">{reply.author?.name}</span>
+                    <span className="font-semibold text-gray-900 text-sm">
+                      {reply.author?.name}
+                    </span>
                     {reply.author?.role === 'INSTRUCTOR' && (
                       <span className="text-xs text-purple-600 bg-purple-50 rounded-full px-2 py-0.5">
                         Instructor

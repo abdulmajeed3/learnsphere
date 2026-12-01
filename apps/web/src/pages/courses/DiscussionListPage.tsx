@@ -28,7 +28,8 @@ export function DiscussionListPage() {
   });
 
   const createThread = useMutation({
-    mutationFn: () => discussionsApi.createThread(courseId!, { title: title.trim(), body: body.trim() }),
+    mutationFn: () =>
+      discussionsApi.createThread(courseId!, { title: title.trim(), body: body.trim() }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['discussions', courseId] });
       setTitle('');
@@ -56,10 +57,7 @@ export function DiscussionListPage() {
 
       <div className="mb-4 flex items-center justify-between">
         <p className="text-sm text-gray-500">{data?.meta.total ?? 0} threads</p>
-        <button
-          onClick={() => setShowForm((v) => !v)}
-          className="btn-primary text-sm gap-1.5"
-        >
+        <button onClick={() => setShowForm((v) => !v)} className="btn-primary text-sm gap-1.5">
           {showForm ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
           {showForm ? 'Cancel' : 'New Thread'}
         </button>
@@ -124,7 +122,9 @@ export function DiscussionListPage() {
                     </span>
                   )}
                   {thread.author?.role === 'INSTRUCTOR' && (
-                    <span className="text-xs text-purple-600 bg-purple-50 rounded-full px-2 py-0.5">Instructor</span>
+                    <span className="text-xs text-purple-600 bg-purple-50 rounded-full px-2 py-0.5">
+                      Instructor
+                    </span>
                   )}
                 </div>
                 <h3 className="font-semibold text-gray-900 group-hover:text-primary-700 truncate">
