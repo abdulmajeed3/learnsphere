@@ -28,7 +28,8 @@ export class AnnouncementsService {
   async create(courseId: string, instructorId: string, dto: CreateAnnouncementDto) {
     const course = await this.prisma.course.findUnique({ where: { id: courseId } });
     if (!course) throw new NotFoundException('Course not found');
-    if (course.instructorId !== instructorId) throw new ForbiddenException('Not the course instructor');
+    if (course.instructorId !== instructorId)
+      throw new ForbiddenException('Not the course instructor');
 
     return this.prisma.announcement.create({
       data: { title: dto.title, body: dto.body, courseId, instructorId },
@@ -41,7 +42,8 @@ export class AnnouncementsService {
       where: { id: announcementId },
     });
     if (!announcement) throw new NotFoundException('Announcement not found');
-    if (announcement.instructorId !== instructorId) throw new ForbiddenException('Not the course instructor');
+    if (announcement.instructorId !== instructorId)
+      throw new ForbiddenException('Not the course instructor');
 
     await this.prisma.announcement.delete({ where: { id: announcementId } });
   }

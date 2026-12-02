@@ -30,10 +30,7 @@ export class AnnouncementsController {
   @Delete(':announcementId')
   @UseGuards(RolesGuard)
   @Roles('INSTRUCTOR')
-  remove(
-    @Param('announcementId') announcementId: string,
-    @CurrentUser('id') instructorId: string,
-  ) {
+  remove(@Param('announcementId') announcementId: string, @CurrentUser('id') instructorId: string) {
     return this.service.remove(announcementId, instructorId);
   }
 }

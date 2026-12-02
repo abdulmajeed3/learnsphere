@@ -119,7 +119,8 @@ export function CourseDetailPage() {
   });
 
   const postAnnouncement = useMutation({
-    mutationFn: () => announcementsApi.create(courseId!, { title: annTitle.trim(), body: annBody.trim() }),
+    mutationFn: () =>
+      announcementsApi.create(courseId!, { title: annTitle.trim(), body: annBody.trim() }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['announcements', courseId] });
       setAnnTitle('');
@@ -223,9 +224,13 @@ export function CourseDetailPage() {
                     className="btn-ghost text-sm gap-1"
                   >
                     {showAnnouncementForm ? (
-                      <><X className="h-4 w-4" /> Cancel</>
+                      <>
+                        <X className="h-4 w-4" /> Cancel
+                      </>
                     ) : (
-                      <><Plus className="h-4 w-4" /> New Announcement</>
+                      <>
+                        <Plus className="h-4 w-4" /> New Announcement
+                      </>
                     )}
                   </button>
                 )}
@@ -258,7 +263,9 @@ export function CourseDetailPage() {
                   </button>
                   {postAnnouncement.isError && (
                     <Alert
-                      message={(postAnnouncement.error as any)?.response?.data?.message ?? 'Failed to post'}
+                      message={
+                        (postAnnouncement.error as any)?.response?.data?.message ?? 'Failed to post'
+                      }
                       className="mt-3"
                     />
                   )}
@@ -267,7 +274,9 @@ export function CourseDetailPage() {
 
               {!announcements || announcements.length === 0 ? (
                 <p className="text-sm text-gray-400 text-center py-6">
-                  {isInstructor ? 'No announcements yet. Post one to notify students.' : 'No announcements from your instructor yet.'}
+                  {isInstructor
+                    ? 'No announcements yet. Post one to notify students.'
+                    : 'No announcements from your instructor yet.'}
                 </p>
               ) : (
                 <div className="space-y-3">
@@ -286,7 +295,8 @@ export function CourseDetailPage() {
                               )}
                             </div>
                             <p className="text-xs text-gray-400 mb-2">
-                              {ann.instructor?.name} · {new Date(ann.createdAt).toLocaleDateString()}
+                              {ann.instructor?.name} ·{' '}
+                              {new Date(ann.createdAt).toLocaleDateString()}
                             </p>
                             <p className="text-sm text-gray-700 whitespace-pre-wrap">{ann.body}</p>
                           </div>

@@ -33,10 +33,7 @@ describe('AnnouncementsService', () => {
     };
 
     const module: TestingModule = await Test.createTestingModule({
-      providers: [
-        AnnouncementsService,
-        { provide: PrismaService, useValue: prisma },
-      ],
+      providers: [AnnouncementsService, { provide: PrismaService, useValue: prisma }],
     }).compile();
 
     service = module.get<AnnouncementsService>(AnnouncementsService);
@@ -97,7 +94,10 @@ describe('AnnouncementsService', () => {
     });
 
     it('throws ForbiddenException for wrong instructor', async () => {
-      prisma.announcement.findUnique.mockResolvedValue({ ...mockAnnouncement, instructorId: 'other' });
+      prisma.announcement.findUnique.mockResolvedValue({
+        ...mockAnnouncement,
+        instructorId: 'other',
+      });
       await expect(service.remove('ann-1', 'inst-1')).rejects.toThrow(ForbiddenException);
     });
 
