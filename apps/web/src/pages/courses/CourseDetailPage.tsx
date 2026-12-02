@@ -12,11 +12,15 @@ import {
   Star,
   Trash2,
   MessageCircle,
+  Megaphone,
+  Plus,
+  X,
 } from 'lucide-react';
 import { coursesApi } from '@/api/courses';
 import { enrollmentsApi } from '@/api/enrollments';
 import { bookmarksApi } from '@/api/bookmarks';
 import { reviewsApi } from '@/api/reviews';
+import { announcementsApi } from '@/api/announcements';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { Alert } from '@/components/ui/Alert';
 import { StarRating } from '@/components/ui/StarRating';
@@ -28,12 +32,17 @@ const diffColors = {
   ADVANCED: 'badge-red',
 } as const;
 
+const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+
 export function CourseDetailPage() {
   const { courseId } = useParams<{ courseId: string }>();
   const { user, isAuthenticated } = useAuthStore();
   const qc = useQueryClient();
   const [reviewRating, setReviewRating] = useState(0);
   const [reviewBody, setReviewBody] = useState('');
+  const [showAnnouncementForm, setShowAnnouncementForm] = useState(false);
+  const [annTitle, setAnnTitle] = useState('');
+  const [annBody, setAnnBody] = useState('');
 
   const {
     data: course,
@@ -101,6 +110,27 @@ export function CourseDetailPage() {
       qc.invalidateQueries({ queryKey: ['my-review', courseId] });
       setReviewRating(0);
     },
+  });
+
+  const { data: announcements } = useQuery({
+    queryKey: ['announcements', courseId],
+    queryFn: () => announcementsApi.getByCourse(courseId!),
+    enabled: !!courseId && isAuthenticated && (user?.role === 'INSTRUCTOR' || !!enrollment),
+  });
+
+  const postAnnouncement = useMutation({
+    mutationFn: () => announcementsApi.create(courseId!, { title: annTitle.trim(), body: annBody.trim() }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['announcements', courseId] });
+      setAnnTitle('');
+      setAnnBody('');
+      setShowAnnouncementForm(false);
+    },
+  });
+
+  const deleteAnnouncement = useMutation({
+    mutationFn: (id: string) => announcementsApi.delete(id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['announcements', courseId] }),
   });
 
   if (isLoading) return <PageSpinner />;
@@ -173,6 +203,108 @@ export function CourseDetailPage() {
                   </div>
                 ))}
               </div>
+            </div>
+          )}
+
+          {/* Announcements */}
+          {(enrollment || isInstructor) && (
+            <div className="mt-8">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2">
+                  <Megaphone className="h-5 w-5 text-primary-600" />
+                  <h2 className="text-lg font-semibold text-gray-900">Announcements</h2>
+                  {announcements && announcements.length > 0 && (
+                    <span className="text-xs text-gray-400">({announcements.length})</span>
+                  )}
+                </div>
+                {isInstructor && (
+                  <button
+                    onClick={() => setShowAnnouncementForm((v) => !v)}
+                    className="btn-ghost text-sm gap-1"
+                  >
+                    {showAnnouncementForm ? (
+                      <><X className="h-4 w-4" /> Cancel</>
+                    ) : (
+                      <><Plus className="h-4 w-4" /> New Announcement</>
+                    )}
+                  </button>
+                )}
+              </div>
+
+              {showAnnouncementForm && (
+                <div className="card p-5 mb-4">
+                  <input
+                    type="text"
+                    value={annTitle}
+                    onChange={(e) => setAnnTitle(e.target.value)}
+                    placeholder="Announcement title"
+                    className="input mb-3"
+                    maxLength={200}
+                  />
+                  <textarea
+                    value={annBody}
+                    onChange={(e) => setAnnBody(e.target.value)}
+                    placeholder="Write your announcement..."
+                    rows={4}
+                    className="input resize-none mb-3"
+                    maxLength={5000}
+                  />
+                  <button
+                    onClick={() => postAnnouncement.mutate()}
+                    disabled={postAnnouncement.isPending || !annTitle.trim() || !annBody.trim()}
+                    className="btn-primary text-sm"
+                  >
+                    {postAnnouncement.isPending ? 'Posting...' : 'Post Announcement'}
+                  </button>
+                  {postAnnouncement.isError && (
+                    <Alert
+                      message={(postAnnouncement.error as any)?.response?.data?.message ?? 'Failed to post'}
+                      className="mt-3"
+                    />
+                  )}
+                </div>
+              )}
+
+              {!announcements || announcements.length === 0 ? (
+                <p className="text-sm text-gray-400 text-center py-6">
+                  {isInstructor ? 'No announcements yet. Post one to notify students.' : 'No announcements from your instructor yet.'}
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  {announcements.map((ann) => {
+                    const isNew = Date.now() - new Date(ann.createdAt).getTime() < SEVEN_DAYS_MS;
+                    return (
+                      <div key={ann.id} className="card p-5">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2 mb-1">
+                              <h3 className="font-semibold text-gray-900 text-sm">{ann.title}</h3>
+                              {isNew && (
+                                <span className="text-xs text-primary-700 bg-primary-50 rounded-full px-2 py-0.5 font-medium">
+                                  NEW
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-xs text-gray-400 mb-2">
+                              {ann.instructor?.name} · {new Date(ann.createdAt).toLocaleDateString()}
+                            </p>
+                            <p className="text-sm text-gray-700 whitespace-pre-wrap">{ann.body}</p>
+                          </div>
+                          {isInstructor && (
+                            <button
+                              onClick={() => deleteAnnouncement.mutate(ann.id)}
+                              disabled={deleteAnnouncement.isPending}
+                              className="btn-ghost text-xs text-red-500 hover:bg-red-50 shrink-0"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
 

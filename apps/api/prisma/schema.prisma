@@ -49,6 +49,7 @@ model User {
   reviews            CourseReview[]
   discussionThreads  DiscussionThread[]
   discussionReplies  DiscussionReply[]
+  announcements      Announcement[]
 
   @@index([email])
 }
@@ -89,6 +90,7 @@ model Course {
   certificates       Certificate[]
   reviews            CourseReview[]
   discussionThreads  DiscussionThread[]
+  announcements      Announcement[]
 
   @@index([status])
   @@index([instructorId])
@@ -295,6 +297,22 @@ model CourseReview {
   @@unique([studentId, courseId])
   @@index([courseId])
   @@index([studentId])
+}
+
+model Announcement {
+  id        String   @id @default(uuid())
+  title     String
+  body      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  courseId     String
+  course       Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  instructorId String
+  instructor   User   @relation(fields: [instructorId], references: [id], onDelete: Cascade)
+
+  @@index([courseId])
+  @@index([instructorId])
 }
 
 model DiscussionThread {

@@ -176,6 +176,17 @@ export interface CourseReview {
   student?: Pick<User, 'id' | 'name' | 'avatarUrl'>;
 }
 
+export interface Announcement {
+  id: string;
+  title: string;
+  body: string;
+  createdAt: string;
+  updatedAt: string;
+  courseId: string;
+  instructorId: string;
+  instructor?: Pick<User, 'id' | 'name' | 'avatarUrl'>;
+}
+
 export interface DiscussionReply {
   id: string;
   body: string;
