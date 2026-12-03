@@ -176,6 +176,20 @@ export interface CourseReview {
   student?: Pick<User, 'id' | 'name' | 'avatarUrl'>;
 }
 
+export type NotificationType = 'ANNOUNCEMENT' | 'DISCUSSION_REPLY' | 'ANSWER_MARKED';
+
+export interface Notification {
+  id: string;
+  type: NotificationType;
+  title: string;
+  body: string;
+  isRead: boolean;
+  createdAt: string;
+  courseId?: string | null;
+  threadId?: string | null;
+  userId: string;
+}
+
 export interface Announcement {
   id: string;
   title: string;

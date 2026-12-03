@@ -1,10 +1,15 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { NotificationType } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { CreateAnnouncementDto } from './dto/create-announcement.dto';
 
 @Injectable()
 export class AnnouncementsService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private notifications: NotificationsService,
+  ) {}
 
   async findByCourse(courseId: string, userId: string) {
     const course = await this.prisma.course.findUnique({ where: { id: courseId } });
@@ -31,10 +36,23 @@ export class AnnouncementsService {
     if (course.instructorId !== instructorId)
       throw new ForbiddenException('Not the course instructor');
 
-    return this.prisma.announcement.create({
-      data: { title: dto.title, body: dto.body, courseId, instructorId },
-      include: { instructor: { select: { id: true, name: true, avatarUrl: true } } },
+    const [announcement, enrollments] = await Promise.all([
+      this.prisma.announcement.create({
+        data: { title: dto.title, body: dto.body, courseId, instructorId },
+        include: { instructor: { select: { id: true, name: true, avatarUrl: true } } },
+      }),
+      this.prisma.enrollment.findMany({ where: { courseId }, select: { studentId: true } }),
+    ]);
+
+    const studentIds = enrollments.map((e) => e.studentId);
+    this.notifications.createBulk(studentIds, {
+      type: NotificationType.ANNOUNCEMENT,
+      title: dto.title,
+      body: `New announcement in ${course.title}`,
+      courseId,
     });
+
+    return announcement;
   }
 
   async remove(announcementId: string, instructorId: string) {

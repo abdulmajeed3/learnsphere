@@ -3,6 +3,7 @@ import { BookOpen, LogOut, User, LayoutDashboard, Menu, X } from 'lucide-react';
 import { useState } from 'react';
 import { useAuthStore } from '@/stores/authStore';
 import { useLogout } from '@/hooks/useAuth';
+import { NotificationBell } from './NotificationBell';
 
 export function Navbar() {
   const { user, isAuthenticated } = useAuthStore();
@@ -49,6 +50,7 @@ export function Navbar() {
           <div className="hidden md:flex items-center gap-2">
             {isAuthenticated ? (
               <>
+                <NotificationBell />
                 <Link
                   to="/profile"
                   className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-gray-600 hover:bg-gray-100"

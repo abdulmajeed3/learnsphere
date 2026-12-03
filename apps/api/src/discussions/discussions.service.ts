@@ -1,5 +1,7 @@
 import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
+import { NotificationType } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { CreateThreadDto } from './dto/create-thread.dto';
 import { CreateReplyDto } from './dto/create-reply.dto';
 
@@ -7,7 +9,10 @@ const AUTHOR_SELECT = { id: true, name: true, avatarUrl: true, role: true };
 
 @Injectable()
 export class DiscussionsService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private notifications: NotificationsService,
+  ) {}
 
   private async assertAccess(userId: string, courseId: string) {
     const course = await this.prisma.course.findUnique({ where: { id: courseId } });
@@ -102,10 +107,23 @@ export class DiscussionsService {
     if (!thread) throw new NotFoundException('Thread not found');
     await this.assertAccess(userId, thread.courseId);
 
-    return this.prisma.discussionReply.create({
+    const reply = await this.prisma.discussionReply.create({
       data: { body: dto.body, authorId: userId, threadId },
       include: { author: { select: AUTHOR_SELECT } },
     });
+
+    // Notify thread author (unless they replied to their own thread)
+    if (thread.authorId !== userId) {
+      this.notifications.createOne(thread.authorId, {
+        type: NotificationType.DISCUSSION_REPLY,
+        title: 'New reply on your thread',
+        body: `Someone replied to "${thread.title}"`,
+        courseId: thread.courseId,
+        threadId,
+      });
+    }
+
+    return reply;
   }
 
   async deleteReply(userId: string, replyId: string) {
@@ -146,10 +164,23 @@ export class DiscussionsService {
       });
     }
 
-    return this.prisma.discussionReply.update({
+    const updated = await this.prisma.discussionReply.update({
       where: { id: replyId },
       data: { isAnswer: newValue },
       include: { author: { select: AUTHOR_SELECT } },
     });
+
+    // Notify the reply author when their answer is accepted (not when un-marked)
+    if (newValue && reply.authorId !== userId) {
+      this.notifications.createOne(reply.authorId, {
+        type: NotificationType.ANSWER_MARKED,
+        title: 'Your reply was marked as the answer',
+        body: `Your reply on "${reply.thread.title}" was accepted`,
+        courseId: reply.thread.courseId,
+        threadId: reply.threadId,
+      });
+    }
+
+    return updated;
   }
 }
