@@ -113,7 +113,9 @@ export function NotificationBell() {
                 >
                   <div className="mt-0.5 shrink-0">{notifIcon(n.type)}</div>
                   <div className="flex-1 min-w-0">
-                    <p className={`text-sm leading-snug ${!n.isRead ? 'font-semibold text-gray-900' : 'text-gray-700'}`}>
+                    <p
+                      className={`text-sm leading-snug ${!n.isRead ? 'font-semibold text-gray-900' : 'text-gray-700'}`}
+                    >
                       {n.title}
                     </p>
                     <p className="text-xs text-gray-500 mt-0.5 line-clamp-1">{n.body}</p>

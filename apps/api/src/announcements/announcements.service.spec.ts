@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { AnnouncementsService } from './announcements.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
 
 const mockAnnouncement = {
   id: 'ann-1',
@@ -16,6 +17,11 @@ const mockAnnouncement = {
 
 const mockCourse = { id: 'course-1', instructorId: 'inst-1' };
 
+const mockNotifications = {
+  createOne: jest.fn().mockResolvedValue(undefined),
+  createBulk: jest.fn().mockResolvedValue(undefined),
+};
+
 describe('AnnouncementsService', () => {
   let service: AnnouncementsService;
   let prisma: any;
@@ -23,7 +29,7 @@ describe('AnnouncementsService', () => {
   beforeEach(async () => {
     prisma = {
       course: { findUnique: jest.fn() },
-      enrollment: { findUnique: jest.fn() },
+      enrollment: { findUnique: jest.fn(), findMany: jest.fn().mockResolvedValue([]) },
       announcement: {
         findMany: jest.fn(),
         create: jest.fn(),
@@ -33,7 +39,11 @@ describe('AnnouncementsService', () => {
     };
 
     const module: TestingModule = await Test.createTestingModule({
-      providers: [AnnouncementsService, { provide: PrismaService, useValue: prisma }],
+      providers: [
+        AnnouncementsService,
+        { provide: PrismaService, useValue: prisma },
+        { provide: NotificationsService, useValue: mockNotifications },
+      ],
     }).compile();
 
     service = module.get<AnnouncementsService>(AnnouncementsService);

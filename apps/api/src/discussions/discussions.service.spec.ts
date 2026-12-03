@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { DiscussionsService } from './discussions.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { NotFoundException, ForbiddenException } from '@nestjs/common';
 
 const mockPrisma = {
@@ -23,12 +24,21 @@ const mockPrisma = {
   },
 };
 
+const mockNotifications = {
+  createOne: jest.fn().mockResolvedValue(undefined),
+  createBulk: jest.fn().mockResolvedValue(undefined),
+};
+
 describe('DiscussionsService', () => {
   let service: DiscussionsService;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      providers: [DiscussionsService, { provide: PrismaService, useValue: mockPrisma }],
+      providers: [
+        DiscussionsService,
+        { provide: PrismaService, useValue: mockPrisma },
+        { provide: NotificationsService, useValue: mockNotifications },
+      ],
     }).compile();
     service = module.get<DiscussionsService>(DiscussionsService);
     jest.clearAllMocks();

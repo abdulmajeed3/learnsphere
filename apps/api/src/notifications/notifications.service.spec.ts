@@ -94,8 +94,20 @@ describe('NotificationsService', () => {
       });
       expect(prisma.notification.createMany).toHaveBeenCalledWith({
         data: [
-          { userId: 'u-1', type: NotificationType.ANNOUNCEMENT, title: 'Hi', body: 'Body', courseId: 'c-1' },
-          { userId: 'u-2', type: NotificationType.ANNOUNCEMENT, title: 'Hi', body: 'Body', courseId: 'c-1' },
+          {
+            userId: 'u-1',
+            type: NotificationType.ANNOUNCEMENT,
+            title: 'Hi',
+            body: 'Body',
+            courseId: 'c-1',
+          },
+          {
+            userId: 'u-2',
+            type: NotificationType.ANNOUNCEMENT,
+            title: 'Hi',
+            body: 'Body',
+            courseId: 'c-1',
+          },
         ],
       });
     });

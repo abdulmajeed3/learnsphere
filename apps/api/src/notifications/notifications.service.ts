@@ -25,7 +25,10 @@ export class NotificationsService {
       }),
       this.prisma.notification.count({ where: { userId } }),
     ]);
-    return { data: notifications, meta: { total, page, limit, totalPages: Math.ceil(total / limit) } };
+    return {
+      data: notifications,
+      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+    };
   }
 
   async getUnreadCount(userId: string) {
@@ -42,7 +45,10 @@ export class NotificationsService {
   }
 
   async markAllRead(userId: string) {
-    await this.prisma.notification.updateMany({ where: { userId, isRead: false }, data: { isRead: true } });
+    await this.prisma.notification.updateMany({
+      where: { userId, isRead: false },
+      data: { isRead: true },
+    });
     return { message: 'All notifications marked as read' };
   }
 
