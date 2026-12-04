@@ -40,6 +40,15 @@ export class CoursesController {
     return this.coursesService.findByInstructor(user.id);
   }
 
+  @Get(':id/analytics')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('INSTRUCTOR')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get course analytics (instructor only)' })
+  getAnalytics(@Param('id') id: string, @CurrentUser() user: any) {
+    return this.coursesService.getAnalytics(id, user.id);
+  }
+
   @Get(':id')
   @UseGuards(OptionalJwtAuthGuard)
   @ApiOperation({ summary: 'Get course by ID' })

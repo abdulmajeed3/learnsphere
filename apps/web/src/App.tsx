@@ -28,6 +28,7 @@ import { InstructorCoursesPage } from '@/pages/instructor/InstructorCoursesPage'
 import { CourseEditorPage } from '@/pages/instructor/CourseEditorPage';
 import { LessonManagerPage } from '@/pages/instructor/LessonManagerPage';
 import { QuizManagerPage } from '@/pages/instructor/QuizManagerPage';
+import { CourseAnalyticsPage } from '@/pages/instructor/CourseAnalyticsPage';
 
 // Discussion pages
 import { DiscussionListPage } from '@/pages/courses/DiscussionListPage';
@@ -142,6 +143,14 @@ export default function App() {
           element={
             <ProtectedRoute roles={['INSTRUCTOR']}>
               <QuizManagerPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/instructor/courses/:courseId/analytics"
+          element={
+            <ProtectedRoute roles={['INSTRUCTOR']}>
+              <CourseAnalyticsPage />
             </ProtectedRoute>
           }
         />

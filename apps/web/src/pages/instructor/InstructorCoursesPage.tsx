@@ -10,6 +10,7 @@ import {
   Trash2,
   FileText,
   HelpCircle,
+  BarChart2,
 } from 'lucide-react';
 import { coursesApi } from '@/api/courses';
 import { PageSpinner } from '@/components/ui/Spinner';
@@ -98,6 +99,12 @@ export function InstructorCoursesPage() {
               </div>
 
               <div className="flex items-center gap-1 shrink-0">
+                <Link
+                  to={`/instructor/courses/${course.id}/analytics`}
+                  className="btn-ghost text-xs gap-1"
+                >
+                  <BarChart2 className="h-3.5 w-3.5" /> Analytics
+                </Link>
                 <Link
                   to={`/instructor/courses/${course.id}/lessons`}
                   className="btn-ghost text-xs gap-1"

@@ -10,6 +10,8 @@ import { UpdateCourseDto } from './dto/update-course.dto';
 import { CourseQueryDto } from './dto/course-query.dto';
 import { CourseStatus } from '@prisma/client';
 
+const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+
 @Injectable()
 export class CoursesService {
   constructor(private prisma: PrismaService) {}
@@ -189,6 +191,105 @@ export class CoursesService {
       },
       orderBy: { createdAt: 'desc' },
     });
+  }
+
+  async getAnalytics(courseId: string, instructorId: string) {
+    const course = await this.prisma.course.findUnique({
+      where: { id: courseId },
+      include: {
+        lessons: { orderBy: { order: 'asc' }, select: { id: true, title: true, order: true } },
+        quizzes: { select: { id: true, title: true } },
+      },
+    });
+    if (!course) throw new NotFoundException('Course not found');
+    if (course.instructorId !== instructorId) throw new ForbiddenException('Not the course instructor');
+
+    const thirtyDaysAgo = new Date(Date.now() - THIRTY_DAYS_MS);
+
+    const [totalEnrollments, activeStudents, completedStudents, allEnrollments, quizAttempts] =
+      await Promise.all([
+        this.prisma.enrollment.count({ where: { courseId } }),
+        this.prisma.enrollment.count({ where: { courseId, progress: { some: {} } } }),
+        this.prisma.certificate.count({ where: { courseId } }),
+        this.prisma.enrollment.findMany({
+          where: { courseId, enrolledAt: { gte: thirtyDaysAgo } },
+          select: { enrolledAt: true },
+        }),
+        this.prisma.quizAttempt.findMany({
+          where: { quiz: { courseId } },
+          select: { quizId: true, score: true, totalPoints: true },
+        }),
+      ]);
+
+    // Enrollment trend: last 30 days grouped by date
+    const trendMap = new Map<string, number>();
+    for (let i = 0; i < 30; i++) {
+      const d = new Date(Date.now() - (29 - i) * 24 * 60 * 60 * 1000);
+      trendMap.set(d.toISOString().slice(0, 10), 0);
+    }
+    for (const e of allEnrollments) {
+      const key = e.enrolledAt.toISOString().slice(0, 10);
+      if (trendMap.has(key)) trendMap.set(key, (trendMap.get(key) ?? 0) + 1);
+    }
+    const enrollmentTrend = Array.from(trendMap.entries()).map(([date, count]) => ({ date, count }));
+
+    // Lesson funnel: completion count per lesson
+    const lessonProgressCounts = await Promise.all(
+      course.lessons.map((lesson) =>
+        this.prisma.lessonProgress
+          .count({ where: { lessonId: lesson.id } })
+          .then((completions) => ({
+            lessonId: lesson.id,
+            title: lesson.title,
+            order: lesson.order,
+            completions,
+            completionRate:
+              totalEnrollments > 0 ? Math.round((completions / totalEnrollments) * 100) : 0,
+          })),
+      ),
+    );
+
+    // Quiz stats grouped by quiz
+    const quizMap = new Map<string, { score: number; totalPoints: number }[]>();
+    for (const a of quizAttempts) {
+      if (!quizMap.has(a.quizId)) quizMap.set(a.quizId, []);
+      quizMap.get(a.quizId)!.push({ score: a.score, totalPoints: a.totalPoints });
+    }
+    const quizStats = course.quizzes.map((quiz) => {
+      const attempts = quizMap.get(quiz.id) ?? [];
+      const avgScore =
+        attempts.length > 0
+          ? Math.round(
+              attempts.reduce(
+                (sum, a) => sum + (a.totalPoints > 0 ? (a.score / a.totalPoints) * 100 : 0),
+                0,
+              ) / attempts.length,
+            )
+          : null;
+      return { quizId: quiz.id, title: quiz.title, avgScore, attemptCount: attempts.length };
+    });
+
+    const overallAvgScore =
+      quizAttempts.length > 0
+        ? Math.round(
+            quizAttempts.reduce(
+              (sum, a) => sum + (a.totalPoints > 0 ? (a.score / a.totalPoints) * 100 : 0),
+              0,
+            ) / quizAttempts.length,
+          )
+        : null;
+
+    return {
+      totalEnrollments,
+      activeStudents,
+      completedStudents,
+      completionRate:
+        totalEnrollments > 0 ? Math.round((completedStudents / totalEnrollments) * 100) : 0,
+      avgQuizScore: overallAvgScore,
+      enrollmentTrend,
+      lessonFunnel: lessonProgressCounts,
+      quizStats,
+    };
   }
 
   private generateSlug(title: string): string {
