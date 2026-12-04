@@ -202,7 +202,8 @@ export class CoursesService {
       },
     });
     if (!course) throw new NotFoundException('Course not found');
-    if (course.instructorId !== instructorId) throw new ForbiddenException('Not the course instructor');
+    if (course.instructorId !== instructorId)
+      throw new ForbiddenException('Not the course instructor');
 
     const thirtyDaysAgo = new Date(Date.now() - THIRTY_DAYS_MS);
 
@@ -231,7 +232,10 @@ export class CoursesService {
       const key = e.enrolledAt.toISOString().slice(0, 10);
       if (trendMap.has(key)) trendMap.set(key, (trendMap.get(key) ?? 0) + 1);
     }
-    const enrollmentTrend = Array.from(trendMap.entries()).map(([date, count]) => ({ date, count }));
+    const enrollmentTrend = Array.from(trendMap.entries()).map(([date, count]) => ({
+      date,
+      count,
+    }));
 
     // Lesson funnel: completion count per lesson
     const lessonProgressCounts = await Promise.all(

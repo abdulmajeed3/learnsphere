@@ -64,11 +64,7 @@ export function CourseAnalyticsPage() {
     queryFn: () => coursesApi.get(courseId!),
   });
 
-  const {
-    data,
-    isLoading,
-    error,
-  } = useQuery({
+  const { data, isLoading, error } = useQuery({
     queryKey: ['course-analytics', courseId],
     queryFn: () => analyticsApi.getCourse(courseId!),
     enabled: !!courseId,
@@ -158,7 +154,11 @@ export function CourseAnalyticsPage() {
                   tickLine={false}
                   interval={4}
                 />
-                <YAxis tick={{ fontSize: 11, fill: '#9ca3af' }} tickLine={false} allowDecimals={false} />
+                <YAxis
+                  tick={{ fontSize: 11, fill: '#9ca3af' }}
+                  tickLine={false}
+                  allowDecimals={false}
+                />
                 <Tooltip
                   contentStyle={{ fontSize: 12, borderRadius: 8, border: '1px solid #e5e7eb' }}
                   labelStyle={{ color: '#374151' }}
@@ -186,10 +186,7 @@ export function CourseAnalyticsPage() {
             <p className="text-sm text-gray-400 text-center py-10">No quiz attempts yet</p>
           ) : (
             <ResponsiveContainer width="100%" height={200}>
-              <BarChart
-                data={data.quizStats}
-                margin={{ top: 4, right: 4, bottom: 0, left: -20 }}
-              >
+              <BarChart data={data.quizStats} margin={{ top: 4, right: 4, bottom: 0, left: -20 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
                 <XAxis
                   dataKey="title"
@@ -215,8 +212,8 @@ export function CourseAnalyticsPage() {
                         (data.quizStats[i].avgScore ?? 0) >= 70
                           ? '#22c55e'
                           : (data.quizStats[i].avgScore ?? 0) >= 50
-                          ? '#f59e0b'
-                          : '#ef4444'
+                            ? '#f59e0b'
+                            : '#ef4444'
                       }
                     />
                   ))}
@@ -251,8 +248,8 @@ export function CourseAnalyticsPage() {
                         lesson.completionRate >= 70
                           ? '#22c55e'
                           : lesson.completionRate >= 40
-                          ? '#f59e0b'
-                          : '#6366f1',
+                            ? '#f59e0b'
+                            : '#6366f1',
                     }}
                   />
                 </div>
